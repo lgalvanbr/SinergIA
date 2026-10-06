@@ -8,7 +8,7 @@ export function NoticiaDetail({ noticia }: { noticia: Noticia }) {
       <div className="max-w-2xl mx-auto">
         <Link
           href="/infraestructura-visible/noticias"
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground-secondary hover:text-black transition-colors mb-8 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+          className="flex w-fit items-center gap-1.5 text-[13px] font-medium text-foreground-secondary hover:text-black transition-colors mb-8 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
         >
           <ChevronLeft className="w-4 h-4" />
           Noticias

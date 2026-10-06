@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Map, Building2, Waves, Scan } from "lucide-react";
+import { Map, Building2, Waves, Scan, Globe } from "lucide-react";
 import { easeApple } from "@/lib/motion";
 import { AmbianceStage, type ProjectTheme } from "./projects/AmbianceStage";
 import { InfraestructuraVisibleProject } from "./projects/InfraestructuraVisibleProject";
 import { MesaVibratoria } from "./projects/MesaVibratoria";
 import { GeodataRioSinu } from "./projects/GeodataRioSinu";
 import { CiamAR } from "./projects/CiamAR";
+import { GeodataColombia } from "./projects/GeodataColombia";
 
 interface Project extends ProjectTheme {
   teaser: string;
@@ -68,6 +69,19 @@ const projects: Project[] = [
     iconPosition: "right-1/2 translate-x-1/2 -bottom-20",
     imageSrc: "/projects/ciamar.4b6858cd.jpg",
     content: <CiamAR />,
+  },
+  {
+    id: "geodata-colombia",
+    index: "05",
+    eyebrow: "Información territorial",
+    title: "Geodata Colombia",
+    status: "Prototipo funcional",
+    teaser: "Portal de visores geográficos del país: ICDE, IGAC y servicios de ArcGIS en un solo lugar.",
+    icon: Globe,
+    glowPosition: "30% 70%",
+    iconPosition: "-right-10 -bottom-16 sm:-right-6 sm:-bottom-20",
+    imageSrc: "/projects/geodata-colombia.3238d516.jpg",
+    content: <GeodataColombia />,
   },
 ];
 
