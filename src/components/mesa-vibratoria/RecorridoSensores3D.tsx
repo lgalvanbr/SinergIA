@@ -13,7 +13,8 @@ import { CAMARA_INICIAL, Cargando, Modelo, OBJETIVO_INICIAL, type EstadoEscena, 
  * Recorrido guiado por la instrumentación sobre el modelo 3D real de la casa.
  * La cámara viaja sola entre vistas; en cada una se aíslan los sensores de un
  * tipo, se hacen latir y un texto explica qué miden. Avanza por tiempo
- * mientras la sección está en pantalla; los puntos permiten saltar de paso.
+ * mientras la sección está en pantalla; los botones con isotipos permiten ir
+ * directo a cada paso (y pausan el avance automático).
  */
 
 type Paso = {
@@ -83,6 +84,16 @@ const PASOS: Paso[] = [
 ];
 const DURACION_PASO = 7;
 
+const T = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const ISOTIPOS: Record<string, React.ReactNode> = {
+  especimen: <g {...T}><path d="M5 20V9l7-5 7 5v11zM5 14h14M10 20v-4h4v4" /></g>,
+  acelerometros: <g {...T}><rect x="8" y="3" width="8" height="8" rx="1.5" /><path d="M2 17h3l2-3 3 6 3-6 3 4 2-1h4" /></g>,
+  verticales: <g {...T}><path d="M12 3v18M9 6l3-3 3 3M9 18l3 3 3-3" /><path d="M6 3h12M6 21h12" opacity=".4" /></g>,
+  diagonales: <g {...T}><rect x="4" y="4" width="16" height="16" rx="1" opacity=".4" /><path d="M5 19L19 5M5 5l14 14" /></g>,
+  conjunto: <g {...T}><path d="M5 20V9l7-5 7 5v11z" opacity=".5" /><circle cx="9" cy="12" r="1.4" fill="currentColor" /><circle cx="15" cy="12" r="1.4" fill="currentColor" /><circle cx="12" cy="17" r="1.4" fill="currentColor" /><circle cx="12" cy="8" r="1.4" fill="currentColor" /></g>,
+};
+const CORTO: Record<string, string> = { especimen: "Espécimen", acelerometros: "Acelerómetros", verticales: "LVDT verticales", diagonales: "LVDT diagonales", conjunto: "Todo" };
+
 function Viaje({ paso, reduce }: { paso: Paso; reduce: boolean }) {
   const { camera } = useThree();
   const objetivo = useRef(OBJETIVO_INICIAL.clone());
@@ -99,7 +110,7 @@ function Viaje({ paso, reduce }: { paso: Paso; reduce: boolean }) {
     } else {
       angulo.current = 0;
     }
-    const k = reduce ? 1 : 1 - Math.pow(0.001, dt * 0.45);
+    const k = reduce ? 1 : 1 - Math.pow(0.001, dt * 1.4);
     camera.position.lerp(destino, k);
     objetivo.current.lerp(meta, k);
     camera.lookAt(objetivo.current);
@@ -175,6 +186,45 @@ export function RecorridoSensores3D() {
         </Canvas>
       )}
 
+      {/* Navegación por pasos con isotipos */}
+      <div className="absolute inset-x-0 top-0 z-10 pt-4 px-5 sm:px-8">
+        <div className="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Pasos del recorrido">
+          {PASOS.map((p, k) => {
+            const on = k === i;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                title={p.titulo}
+                onClick={() => {
+                  setI(k);
+                  setPausa(true);
+                }}
+                className={`shrink-0 h-11 pl-2.5 pr-2.5 sm:pr-4 rounded-full flex items-center gap-2 text-[13px] font-medium border transition-colors cursor-pointer ${
+                  on ? "bg-yellow text-black border-yellow" : "bg-black/55 text-white border-white/20 hover:border-white backdrop-blur"
+                }`}
+              >
+                <svg viewBox="0 0 24 24" width={22} height={22} aria-hidden>
+                  {ISOTIPOS[p.id]}
+                </svg>
+                <span className={on ? "inline" : "hidden sm:inline"}>{CORTO[p.id]}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setPausa((v) => !v)}
+            aria-label={pausa ? "Reanudar recorrido automático" : "Pausar recorrido automático"}
+            title={pausa ? "Recorrido automático" : "Pausar"}
+            className="shrink-0 ml-auto w-11 h-11 rounded-full border border-white/25 bg-black/55 text-white flex items-center justify-center hover:border-white backdrop-blur cursor-pointer"
+          >
+            {pausa ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
+
       {/* Texto del paso */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent pt-24 pb-6 px-5 sm:px-8">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-end gap-5 sm:gap-10">
@@ -194,32 +244,6 @@ export function RecorridoSensores3D() {
                 <p className="text-sm sm:text-base text-white/75 leading-relaxed">{paso.texto(conteo)}</p>
               </motion.div>
             </AnimatePresence>
-          </div>
-          <div className="pointer-events-auto flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setPausa((p) => !p)}
-              aria-label={pausa ? "Reanudar recorrido" : "Pausar recorrido"}
-              className="w-9 h-9 rounded-full border border-white/25 text-white flex items-center justify-center hover:border-white cursor-pointer"
-            >
-              {pausa ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-            </button>
-            <div className="flex gap-1.5" role="tablist" aria-label="Pasos del recorrido">
-              {PASOS.map((p, k) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={k === i}
-                  aria-label={p.titulo}
-                  title={p.titulo}
-                  onClick={() => setI(k)}
-                  className="py-2 cursor-pointer"
-                >
-                  <span className={`block h-1 rounded-full transition-all ${k === i ? "w-8 bg-yellow" : "w-4 bg-white/30 hover:bg-white/60"}`} />
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       </div>
