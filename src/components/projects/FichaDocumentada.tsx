@@ -17,7 +17,6 @@ export function FichaDocumentada({
   id,
   titulo,
   linea,
-  estado,
   doc,
   ilustracion,
   imagen,
@@ -26,7 +25,6 @@ export function FichaDocumentada({
   id: string;
   titulo: string;
   linea: string;
-  estado: string;
   doc: Documentacion;
   ilustracion?: string;
   imagen?: string;
@@ -48,7 +46,6 @@ export function FichaDocumentada({
             <span className="font-semibold uppercase tracking-wider" style={{ color: c }}>
               {linea}
             </span>
-            <span className="text-foreground-secondary">· {estado}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-black">{titulo}</h2>
         </div>

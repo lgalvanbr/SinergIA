@@ -65,7 +65,6 @@ export function PresentacionProyecto({
   id,
   titulo,
   linea,
-  estado,
   doc,
   funciones,
   promo,
@@ -74,7 +73,6 @@ export function PresentacionProyecto({
   id: string;
   titulo: string;
   linea: string;
-  estado: string;
   doc: Documentacion;
   funciones: FuncionVisor[];
   promo?: { src: string; poster: string };
@@ -98,7 +96,6 @@ export function PresentacionProyecto({
                 <div className="font-semibold uppercase tracking-wider" style={{ color: c }}>
                   {linea}
                 </div>
-                <div className="text-white/55">{estado}</div>
               </div>
             </div>
             <h2 className="text-4xl sm:text-7xl font-semibold tracking-tight leading-[1.02] text-balance max-w-4xl mb-6">{titulo}</h2>

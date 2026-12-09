@@ -180,7 +180,7 @@ function crearHub(h: EntradaHub, i: number): Project {
   };
 }
 
-const projects: Project[] = [
+const todos: Project[] = [
   {
     id: "infraestructura-visible",
     linea: "Modernización de infraestructura",
@@ -202,7 +202,7 @@ const projects: Project[] = [
     eyebrow: "Modernización de infraestructura",
     title: "Mesa Vibratoria",
     status: "Prototipo funcional",
-    teaser: "Sensores en una casa a escala, sacudida en la mesa vibratoria del CIAM.",
+    teaser: "Monitoreo remoto, gemelo digital y LiDAR de una vivienda ensayada por el CIMOC en la mesa vibratoria.",
     icon: Building2,
     glowPosition: "25% 75%",
     iconPosition: "-right-12 -bottom-16 sm:-right-8 sm:-bottom-20",
@@ -241,6 +241,14 @@ const projects: Project[] = [
   ...HUB.map(crearHub),
 ];
 
+/** Proyectos ocultos mientras se terminan; sus datos se conservan. */
+const OCULTOS = new Set(["ciamar", "infraestructura-visible"]);
+
+// Numeración según el orden visible.
+const projects: Project[] = todos
+  .filter((p) => !OCULTOS.has(p.id))
+  .map((p, i) => ({ ...p, index: String(i + 1).padStart(2, "0") }));
+
 const colorDe = (p: Project) => DOCUMENTACION[p.id]?.color ?? "#ffde00";
 const imagenDe = (p: Project) => p.ilustracion ?? p.imageSrc ?? p.posterSrc ?? "";
 
@@ -277,9 +285,6 @@ function TarjetaProyecto({ p, activo, onSelect }: { p: Project; activo: boolean;
             <LogoProyecto id={p.id} color={colorDe(p)} size={34} className={activo ? "" : "opacity-80 group-hover:opacity-100"} />
             <span className="font-mono text-sm text-white/60">{p.index}</span>
           </span>
-          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded-full bg-white/10 text-white/80 backdrop-blur whitespace-nowrap">
-            {p.status}
-          </span>
         </div>
         <div>
           <span className="block text-[11px] font-medium uppercase tracking-wider text-white/55 mb-2">{p.linea}</span>
@@ -310,7 +315,7 @@ function BarraProyecto({
   const anterior = projects[(i - 1 + projects.length) % projects.length];
   const siguiente = projects[(i + 1) % projects.length];
   return (
-    <div className="sticky top-16 z-40 bg-white/85 backdrop-blur-md border-y border-black/10">
+    <div className="hidden md:block sticky top-16 z-40 bg-white/85 backdrop-blur-md border-y border-black/10">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 h-14 flex items-center gap-4">
         <span className="font-mono text-[13px] text-foreground-secondary tabular-nums shrink-0">
           {activo.index} / {String(projects.length).padStart(2, "0")}
@@ -356,6 +361,47 @@ function BarraProyecto({
         </div>
       </div>
     </div>
+  );
+}
+
+/** Navegador inferior en el teléfono: logos de todos los proyectos para saltar con el pulgar. */
+function NavegadorMovil({ activo, onIr }: { activo: Project; onIr: (id: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Mantiene el logo activo a la vista cuando cambia el proyecto.
+  useEffect(() => {
+    const caja = ref.current;
+    const el = caja?.querySelector<HTMLElement>(`[data-id="${activo.id}"]`);
+    if (caja && el) caja.scrollTo({ left: el.offsetLeft - caja.clientWidth / 2 + el.clientWidth / 2, behavior: "smooth" });
+  }, [activo.id]);
+  return (
+    <nav
+      aria-label="Cambiar de proyecto"
+      className="md:hidden fixed inset-x-0 bottom-0 z-50 bg-white/92 backdrop-blur-md border-t border-black/10 pb-[env(safe-area-inset-bottom)]"
+    >
+      <div className="px-4 pt-1.5 text-[11px] font-medium text-foreground-secondary truncate">
+        <span className="font-mono mr-1.5">{activo.index}</span>
+        {activo.title}
+      </div>
+      <div ref={ref} className="relative flex gap-2 overflow-x-auto px-4 pt-1.5 pb-2.5 [scrollbar-width:none] snap-x">
+        {projects.map((p) => {
+          const on = p.id === activo.id;
+          return (
+            <button
+              key={p.id}
+              data-id={p.id}
+              type="button"
+              onClick={() => onIr(p.id)}
+              aria-label={p.title}
+              aria-current={on ? "true" : undefined}
+              className="relative shrink-0 snap-center rounded-[30%] p-0.5 cursor-pointer transition-transform active:scale-95"
+              style={{ boxShadow: on ? `0 0 0 2px ${colorDe(p)}` : undefined }}
+            >
+              <LogoProyecto id={p.id} color={colorDe(p)} size={40} className={on ? "" : "opacity-75"} />
+            </button>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
 
@@ -444,7 +490,7 @@ export function Proyectos() {
         </div>
         <div className="max-w-6xl mx-auto px-5 sm:px-8 mb-5">
           <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] -mx-5 px-5 sm:mx-0 sm:px-0 sm:flex-wrap" role="group" aria-label="Filtrar por línea de trabajo">
-            {(["todas", ...LINEAS] as const).map((l) => {
+            {(["todas", ...LINEAS.filter((l) => projects.some((p) => p.linea === l))] as const).map((l) => {
               const n = l === "todas" ? projects.length : projects.filter((p) => p.linea === l).length;
               const on = linea === l;
               return (
@@ -467,7 +513,7 @@ export function Proyectos() {
         <div
           role="tablist"
           aria-label="Proyectos del laboratorio"
-          className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory px-5 sm:px-8 max-w-6xl mx-auto pb-2 [scrollbar-width:none]"
+          className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory scroll-px-5 px-5 sm:px-8 max-w-6xl mx-auto pb-2 [scrollbar-width:none]"
         >
           {visibles.map((p) => (
             <TarjetaProyecto key={p.id} p={p} activo={p.id === activeId} onSelect={() => seleccionar(p.id)} />
@@ -486,7 +532,6 @@ export function Proyectos() {
             id={active.id}
             titulo={active.title}
             linea={active.linea}
-            estado={active.status}
             doc={DOCUMENTACION[active.id]}
             funciones={FUNCIONES_VISOR[active.id]}
             promo={PROMOS[active.id]}
@@ -505,7 +550,6 @@ export function Proyectos() {
                 id={active.id}
                 titulo={active.title}
                 linea={active.linea}
-                estado={active.status}
                 doc={DOCUMENTACION[active.id]}
                 ilustracion={active.ilustracion}
                 imagen={active.imageSrc}
@@ -524,6 +568,9 @@ export function Proyectos() {
       </div>
 
       <SiguienteProyecto activo={active} onIr={(id) => seleccionar(id, true)} />
+      <NavegadorMovil activo={active} onIr={(id) => seleccionar(id, true)} />
+      {/* Espacio para que el navegador inferior no tape el final en el teléfono. */}
+      <div className="h-24 md:hidden" aria-hidden />
     </div>
   );
 }
