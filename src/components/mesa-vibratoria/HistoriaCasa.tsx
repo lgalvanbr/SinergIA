@@ -274,63 +274,68 @@ function SenalEnVivo() {
   );
 }
 
-/** Versión vertical del diagrama de transmisión, para pantallas angostas. */
-function DiagramaVertical() {
-  const tramo1 = "M180 150 L180 210";
-  const tramo2 = "M180 310 L180 360";
-  const destinos = DESTINOS.map((d, i) => ({ ...d, x: i % 2 ? 268 : 92, y: i < 2 ? 560 : 636 }));
-  const salidas = destinos.map((d) => `M180 464 C180 510, ${d.x} 500, ${d.x} ${d.y - 22}`);
+/** Diagrama de transmisión compacto, en una fila, para el ancho del teléfono. */
+function DiagramaCompacto() {
+  const Y = 70;
+  const tramos = ["M66 70 L100 70", "M156 70 L190 70", "M246 70 L276 70"];
   return (
-    <svg viewBox="0 0 360 680" className="md:hidden w-full max-w-sm mx-auto h-auto" role="img" aria-label="Diagrama: de los sensores al laboratorio, a la API y a los dispositivos">
-      {[tramo1, tramo2, ...salidas].map((d) => (
-        <path key={d} d={d} fill="none" className="stroke-white/20" strokeWidth={1.5} strokeDasharray="4 6" />
+    <svg viewBox="0 0 360 150" className="md:hidden w-full h-auto" role="img" aria-label="Diagrama: del espécimen a la adquisición, a la API y a los dispositivos">
+      {tramos.map((d) => (
+        <path key={d} d={d} fill="none" className="stroke-white/25" strokeWidth={1.5} strokeDasharray="3 4" />
       ))}
-      {[0, 0.6].map((dl) => (
-        <Paquete key={`a${dl}`} d={tramo1} dur={1.2} delay={dl} />
-      ))}
-      {[0.3, 0.9].map((dl) => (
-        <Paquete key={`b${dl}`} d={tramo2} dur={1.2} delay={dl} />
-      ))}
-      {salidas.map((d, i) => (
-        <Paquete key={d} d={d} dur={1.6} delay={0.5 + i * 0.3} />
+      {tramos.map((d, i) => (
+        <g key={`p${d}`}>
+          <Paquete d={d} dur={1.1} delay={i * 0.35} />
+          <Paquete d={d} dur={1.1} delay={0.55 + i * 0.35} />
+        </g>
       ))}
 
-      <g transform="translate(125 20)">
-        <rect width="110" height="110" rx="8" className="fill-white/5 stroke-white/30" />
-        <path d="M22 92V30H88V92M18 61H92" className="stroke-white/70" strokeWidth="2" fill="none" />
+      {/* Espécimen */}
+      <g transform={`translate(12 ${Y - 27})`}>
+        <rect width="54" height="54" rx="8" className="fill-white/5 stroke-white/30" />
+        <path d="M12 44V16h30v28M10 30h34" className="stroke-white/70" strokeWidth="1.6" fill="none" />
         {[
-          [55, 26],
-          [55, 57],
-          [24, 78],
-          [86, 44],
+          [27, 13],
+          [27, 27],
+          [14, 38],
+          [40, 22],
         ].map(([x, y], i) => (
-          <motion.rect key={i} x={x - 4} y={y - 4} width={8} height={8} rx={1.5} className="fill-yellow" animate={{ opacity: [1, 0.35, 1] }} transition={{ duration: 1.4, delay: i * 0.25, repeat: Infinity }} />
+          <motion.rect key={i} x={x - 2.5} y={y - 2.5} width={5} height={5} rx={1} className="fill-yellow" animate={{ opacity: [1, 0.35, 1] }} transition={{ duration: 1.4, delay: i * 0.25, repeat: Infinity }} />
         ))}
       </g>
-      <text x="252" y="70" className="fill-white text-[13px] font-semibold">Espécimen</text>
-      <text x="252" y="88" className="fill-white/45 text-[11px]">{sensores.length} sensores</text>
 
-      <g transform="translate(110 210)">
-        <rect width="140" height="100" rx="10" className="fill-white/5 stroke-white/30" />
-        <text x="16" y="26" className="fill-white/50 text-[10px] uppercase tracking-wider">LabVIEW · .lvm</text>
-        <SenalEnVivo />
-      </g>
-      <text x="262" y="255" className="fill-white text-[13px] font-semibold">Adquisición</text>
-      <text x="262" y="273" className="fill-white/45 text-[11px]">laboratorio CIAM</text>
-
-      <g transform="translate(180 412)">
-        <motion.circle r="56" className="fill-yellow/10" animate={{ r: [50, 58, 50] }} transition={{ duration: 2.4, repeat: Infinity }} />
-        <circle r="48" className="fill-yellow" />
-        <text y="-3" textAnchor="middle" className="fill-black text-[14px] font-semibold">API</text>
-        <text y="15" textAnchor="middle" className="fill-black/60 text-[10px]">SinergIA</text>
+      {/* Adquisición */}
+      <g transform={`translate(100 ${Y - 24})`}>
+        <rect width="56" height="48" rx="8" className="fill-white/5 stroke-white/30" />
+        <svg x="6" y="14" width="44" height="20" viewBox="0 0 120 30">
+          <motion.path d={SENAL} fill="none" className="stroke-yellow" strokeWidth={3} animate={{ x: [0, -120] }} transition={{ duration: 2.4, repeat: Infinity, ease: "linear" }} />
+        </svg>
       </g>
 
-      {destinos.map((d) => (
-        <g key={d.t} transform={`translate(${d.x - 80} ${d.y - 22})`}>
-          <rect width="160" height="44" rx="22" className="fill-white/5 stroke-white/25" />
-          <d.icon x={14} y={12} width={20} height={20} className="text-yellow" strokeWidth={1.6} />
-          <text x="42" y="20" className="fill-white text-[12px] font-medium">{d.t}</text>
-          <text x="42" y="34" className="fill-white/45 text-[10px]">{d.c}</text>
+      {/* API */}
+      <g transform={`translate(218 ${Y})`}>
+        <motion.circle r="30" className="fill-yellow/10" animate={{ r: [26, 32, 26] }} transition={{ duration: 2.4, repeat: Infinity }} />
+        <circle r="26" className="fill-yellow" />
+        <text y="4" textAnchor="middle" className="fill-black text-[12px] font-semibold">API</text>
+      </g>
+
+      {/* Dispositivos */}
+      <g transform={`translate(276 ${Y - 33})`}>
+        <rect width="72" height="66" rx="8" className="fill-white/5 stroke-white/30" />
+        {DESTINOS.map((d, i) => (
+          <d.icon key={d.t} x={i % 2 ? 42 : 12} y={i < 2 ? 10 : 36} width={18} height={18} className="text-yellow" strokeWidth={1.7} />
+        ))}
+      </g>
+
+      {[
+        { x: 39, t: "Espécimen", c: `${sensores.length} sensores` },
+        { x: 128, t: "Adquisición", c: "LabVIEW" },
+        { x: 218, t: "API", c: "SinergIA" },
+        { x: 312, t: "Acceso", c: "web, móvil, RV" },
+      ].map((l) => (
+        <g key={l.t}>
+          <text x={l.x} y="124" textAnchor="middle" className="fill-white text-[11px] font-semibold">{l.t}</text>
+          <text x={l.x} y="139" textAnchor="middle" className="fill-white/50 text-[9.5px]">{l.c}</text>
         </g>
       ))}
     </svg>
@@ -362,7 +367,7 @@ function Conectar() {
           </p>
         </Aparece>
 
-        <DiagramaVertical />
+        <DiagramaCompacto />
         <div className="hidden md:block">
           <svg viewBox="0 0 1000 400" className="w-full h-auto" role="img" aria-label="Diagrama: de los sensores al laboratorio, a la API y a dispositivos en todo el mundo">
             {[tramo1, tramo2, ...salidas].map((d) => (
